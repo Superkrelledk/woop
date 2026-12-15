@@ -1,6 +1,7 @@
 // =====================================================================
 // FORSIDEN – hele spillet
 // Det her er den eneste side i appen (http://localhost:3000).
+// OBS: Alt nulstilles, hvis siden genindlæses – der er ingen database endnu.
 // Flow:  1. Login med holdkode  →  2. Svar ved hver post på ruten  →  3. Skriv slutkoden
 // Kortet ligger i components/PostMap.tsx, data i lib/posts.ts,
 // og svarene tjekkes på serveren i app/api/ (join, answer, finale).
@@ -73,7 +74,7 @@ export default function Home() {
   useEffect(() => {
     if (team === null || won) return; // ikke logget ind endnu, eller færdig: intet stopur
     const timer = setInterval(() => setNow(Date.now()), 1000); // opdatér "now" hvert 1000. millisekund
-    return () => clearInterval(timer); // stop det gamle stopur, før et nyt startes
+    return () => clearInterval(timer); // stop stopuret igen, når holdet er færdigt (eller før et nyt startes)
   }, [team, won]);
 
   // ---- Knapper ----
@@ -191,8 +192,8 @@ export default function Home() {
         <>
           {/* Boksen øverst: holdnavn, stopur og kodebrikker */}
           <div className={`${box} top-4 p-3`}>
+            {/* Kodebrikkerne vises som fx "4 _ 1 _", hvor "_" er en brik, holdet mangler */}
             <div className="flex justify-between font-semibold">
-              {/* Holdnavn, stopur og kodebrikker (fx "4 _ 1 _") */}
               <span>{teams[team].name}</span>
               <span className="font-mono">{formatTime(now - startedAt)}</span>
               <span className="font-mono tracking-widest">{pieces.join(" ")}</span>

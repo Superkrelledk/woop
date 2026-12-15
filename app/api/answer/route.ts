@@ -7,6 +7,7 @@
 // Ud:   { ok: true, index, piece, hint }  ved rigtigt svar
 //       { ok: false, message }            ved forkert svar eller for langt væk
 // Svarene tjekkes her på serveren, så de aldrig sendes til elevernes telefon.
+// OBS: Positionen kommer fra telefonen, så en snu elev kan i princippet snyde med den.
 // =====================================================================
 import { distance, posts, radius, teams } from "@/lib/posts";
 import { secrets } from "@/lib/secrets";
