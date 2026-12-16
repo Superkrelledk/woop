@@ -1,36 +1,105 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Woop – escape room på skolen
 
-## Getting Started
+Woop er en webapp til telefonen, der gør skolen til et escape room. Holdene går rundt mellem fire poster på skolen. Ved hver post svarer de på en gåde og får en kodebrik. Når de har alle brikker, låser de finalen op med slutkoden. Et stopur måler, hvor lang tid holdet brugte.
 
-First, run the development server:
+## Sådan foregår en runde
+
+1. Holdet skriver sin **holdkode** og trykker Start. Stopuret starter.
+2. Appen viser **én post ad gangen**: navn, afstand ("120 m væk") og gåden. Kortet flyver hen til posten.
+3. Holdet går hen til posten og skriver svaret. Serveren godkender det kun, hvis holdet står **inden for 50 m** og svaret er rigtigt.
+4. Et rigtigt svar giver en **kodebrik** og et **hint** til næste post. Brikkerne vises øverst, fx `4 _ 1 _`.
+5. Efter sidste post skriver holdet **slutkoden** (alle brikker i rækkefølge). Stopuret stopper.
+
+Hvert hold har sin egen faste rute, så holdene ikke står ved den samme post samtidig.
+
+## Kom i gang
+
+Kræver [Node.js](https://nodejs.org) version 20.9 eller nyere.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install     # hent pakkerne (kun første gang)
+npm run dev     # start appen på http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Andre kommandoer:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Kommando        | Hvad den gør                                  |
+| --------------- | --------------------------------------------- |
+| `npm run lint`  | tjekker koden for typiske fejl                 |
+| `npm run build` | bygger den færdige version (tjek før deploy)  |
+| `npm start`     | kører den byggede version                     |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Test på computeren
 
-## Learn More
+1. Åbn http://localhost:3000 og skriv holdkoden `ROD`.
+2. Brug knapperne under **"Test: stå ved"** for at lade, som om I står ved en post. Så kan hele runden testes uden at gå rundt.
+3. Svarene står i `lib/secrets.ts`. Slutkoden er `4719`.
 
-To learn more about Next.js, take a look at the following resources:
+Holdkoder: `ROD`, `BLA`, `GRON`, `GUL`, `LILLA` (Hold 1-5).
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+**Husk:** fjern test-knapperne i `app/page.tsx`, før appen bruges rigtigt.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Test på telefonen
 
-## Deploy on Vercel
+Telefonen giver kun lokation over **HTTPS**. Start appen sådan her, og åbn `https://<computerens IP>:3000` på telefonen (samme wifi):
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```bash
+npx next dev --experimental-https -H 0.0.0.0
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Accepter advarslen om certifikatet. Skolens net kan blokere trafik mellem enheder, så brug evt. et hotspot fra telefonen.
+
+Branchen `oprydning-og-telefon` har et færdigt script (`npm run dev:phone`) og `allowedDevOrigins` i `next.config.ts`. Det skal flettes ind her.
+
+## Filerne
+
+```
+app/
+  page.tsx            Skærmen og hele spillet (login, post, svar, finale, stopur)
+  layout.tsx          Rammen om siden: titel, sprog, fælles CSS
+  globals.css         Indlæser Tailwind
+  api/
+    join/route.ts     Serveren: tjekker holdkoden
+    answer/route.ts   Serveren: tjekker position og svar, giver kodebrik og hint
+    finale/route.ts   Serveren: tjekker slutkoden
+components/
+  PostMap.tsx         Kortet (MapLibre) med nåle for posterne og holdets position
+lib/
+  posts.ts            Posterne, holdenes ruter, radius og afstandsberegning
+  secrets.ts          Holdkoder, svar, hints og kodebrikker (kun serveren)
+```
+
+Alle filer har en forklaring øverst og kommentarer på dansk.
+
+## Hvor ændrer man hvad?
+
+| Jeg vil ...                         | Ret i                                            |
+| ----------------------------------- | ------------------------------------------------ |
+| flytte en post eller ændre en gåde  | `lib/posts.ts`                                   |
+| ændre svar, hints eller kodebrikker | `lib/secrets.ts` (samme rækkefølge som posterne) |
+| ændre holdkoder                     | `lib/secrets.ts`                                 |
+| ændre holdenes rækkefølge           | `teams` i `lib/posts.ts`                         |
+| ændre hvor tæt man skal stå         | `radius` i `lib/posts.ts`                        |
+| ændre skærmen                       | `app/page.tsx`                                   |
+
+Koordinater finder man ved at højreklikke i Google Maps. Bemærk at kortet bruger rækkefølgen længdegrad, breddegrad (`lng`, `lat`).
+
+## Teknologi
+
+- **Next.js 16** (React) – både skærmen og serveren (`app/api/`) ligger i samme projekt.
+- **MapLibre GL** med kort fra **OpenFreeMap** – gratis og kræver ingen nøgle.
+- **Tailwind CSS** – styling direkte i koden med klasser som `rounded-lg bg-white`.
+- **TypeScript**.
+
+## Sikkerhed
+
+- Svarene ligger i `lib/secrets.ts`, som kun kan bruges på serveren (`import "server-only"`). De sendes aldrig til telefonen.
+- Serveren tjekker holdkode, position, svar og slutkode.
+
+## Kendte begrænsninger og næste skridt
+
+- **Ingen database:** holdets fremskridt gemmes kun på telefonen. Genindlæses siden, starter holdet forfra. Arrangøren kan heller ikke se holdene live.
+- **Positionen kommer fra telefonen:** en teknisk elev kan i princippet sende falske koordinater.
+- **GPS er upræcis indendørs** (ofte 20-50 m). Test ved posterne, og justér `radius`.
+- **Test-knapperne** skal fjernes før brug.
+- Idéer til videreudvikling: database (fx SQLite), side til arrangøren, QR-kode ved hver post, flere opgavetyper (quiz, foto, lyd).

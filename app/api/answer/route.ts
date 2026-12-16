@@ -33,6 +33,10 @@ export async function POST(request: Request) {
 
   // 2. Står holdet tæt nok på posten?
   const index = route[step]; // hvilken post (nr. i posts) holdet er ved nu
+  if (typeof lat !== "number" || typeof lng !== "number") {
+    // Uden position kan afstanden ikke regnes ud, så svaret afvises
+    return Response.json({ ok: false, message: "Mangler jeres position." }, { status: 400 });
+  }
   const meters = distance({ lat, lng }, posts[index]);
   if (meters > radius) {
     return Response.json({ ok: false, message: `I står ${Math.round(meters)} m fra posten. Gå tættere på.` });
