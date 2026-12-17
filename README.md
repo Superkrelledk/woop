@@ -25,6 +25,7 @@ Andre kommandoer:
 
 | Kommando        | Hvad den gør                                  |
 | --------------- | --------------------------------------------- |
+| `npm run dev:phone` | starter appen, så den kan testes på telefonen (se nedenfor) |
 | `npm run lint`  | tjekker koden for typiske fejl                 |
 | `npm run build` | bygger den færdige version (tjek før deploy)  |
 | `npm start`     | kører den byggede version                     |
@@ -44,12 +45,12 @@ Holdkoder: `ROD`, `BLA`, `GRON`, `GUL`, `LILLA` (Hold 1-5).
 Telefonen giver kun lokation over **HTTPS**. Start appen sådan her, og åbn `https://<computerens IP>:3000` på telefonen (samme wifi):
 
 ```bash
-npx next dev --experimental-https -H 0.0.0.0
+npm run dev:phone
 ```
 
 Accepter advarslen om certifikatet. Skolens net kan blokere trafik mellem enheder, så brug evt. et hotspot fra telefonen.
 
-Branchen `oprydning-og-telefon` har et færdigt script (`npm run dev:phone`) og `allowedDevOrigins` i `next.config.ts`. Det skal flettes ind her.
+Computerens IP finder du på Mac under Systemindstillinger → Netværk. IP-områderne, som telefonen må komme fra, står i `allowedDevOrigins` i `next.config.ts`.
 
 ## Filerne
 

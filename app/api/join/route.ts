@@ -8,7 +8,8 @@
 import { teamCodes } from "@/lib/secrets";
 
 export async function POST(request: Request) {
-  const { code } = await request.json();
+  // Er forespørgslen ikke gyldig JSON, bruges en tom kode, så serveren ikke fejler
+  const { code } = await request.json().catch(() => ({ code: "" }));
 
   // Fjern mellemrum og lav til store bogstaver, så "  rod " også virker
   const team = teamCodes[String(code).trim().toUpperCase()];

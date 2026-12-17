@@ -5,6 +5,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Telefonen åbner dev-serveren via computerens IP på det lokale net (npm run dev:phone)
+  allowedDevOrigins: ["192.168.*.*", "10.*.*.*", "172.*.*.*"],
   experimental: {
     agentFeedback: true, // lader AI-assistenter sende feedback om Next.js; skriver også en blok i AGENTS.md
   },

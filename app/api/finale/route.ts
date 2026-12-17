@@ -9,6 +9,7 @@
 import { finaleCode } from "@/lib/secrets";
 
 export async function POST(request: Request) {
-  const { code } = await request.json();
+  // Er forespørgslen ikke gyldig JSON, bruges en tom kode, så serveren ikke fejler
+  const { code } = await request.json().catch(() => ({ code: "" }));
   return Response.json({ ok: String(code).replace(/\s+/g, "") === finaleCode });
 }

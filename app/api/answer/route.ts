@@ -23,17 +23,22 @@ function isCorrect(given: string, accepted: string[]) {
 }
 
 export async function POST(request: Request) {
-  const { team, step, answer, lat, lng } = await request.json();
+  // Læs forespørgslen. Er den ikke gyldig JSON, afvises den pænt i stedet for at serveren fejler.
+  const body = await request.json().catch(() => null);
+  if (!body) {
+    return Response.json({ ok: false, message: "Ugyldig forespørgsel." }, { status: 400 });
+  }
+  const { team, step, answer, lat, lng } = body;
 
-  // 1. Findes holdet, og er trinnet gyldigt?
-  const route = teams[team]?.route;
-  if (!route || step < 0 || step >= route.length) {
+  // 1. Findes holdet, og er trinnet gyldigt? (step skal være et helt tal, fx 0, 1, 2)
+  const route = Number.isInteger(team) ? teams[team]?.route : undefined;
+  if (!route || !Number.isInteger(step) || step < 0 || step >= route.length) {
     return Response.json({ ok: false, message: "Ugyldigt hold eller trin." }, { status: 400 });
   }
 
   // 2. Står holdet tæt nok på posten?
   const index = route[step]; // hvilken post (nr. i posts) holdet er ved nu
-  if (typeof lat !== "number" || typeof lng !== "number") {
+  if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
     // Uden position kan afstanden ikke regnes ud, så svaret afvises
     return Response.json({ ok: false, message: "Mangler jeres position." }, { status: 400 });
   }
